@@ -41,4 +41,4 @@ $$\text{Waiting Time (WT)} = \text{Turnaround Time (TAT)} - \text{Burst Time (BT
 
 1. Clone the repository:
    ```bash
-   git clone [https://github.com/](https://github.com/)sonivansh1/cpu-scheduling-visualizer.git
+   git clone https://github.com/sonivansh1/cpu-scheduling-visualizer.git
