@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Vansh Soni">
+    <title>CPU Scheduling Visualizer - Vansh Soni</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+    <header class="bg-white shadow-sm border-b border-slate-200 py-6 px-8">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900 tracking-tight">CPU Scheduling Visualizer</h1>
+                <p class="text-sm text-slate-500 mt-1 font-medium">Developed by Vansh Soni</p>
+            </div>
+            <div class="flex space-x-4">
+                <a href="https://github.com/sonivansh1" target="_blank" class="text-slate-400 hover:text-slate-600 transition-colors">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"></path></svg>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto w-full p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-4 space-y-6">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <h2 class="text-lg font-semibold text-slate-800 mb-4 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                    Add Process
+                </h2>
+                <form id="process-form" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Process ID</label>
+                        <input type="text" id="process-id" disabled class="w-full bg-slate-100 border border-slate-200 rounded-lg px-4 py-2 text-slate-500 cursor-not-allowed font-medium" value="P1">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Arrival Time</label>
+                            <input type="number" id="arrival-time" min="0" required class="w-full border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Burst Time</label>
+                            <input type="number" id="burst-time" min="1" required class="w-full border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Priority <span class="text-xs text-slate-400 font-normal">(Lower # = Higher Priority)</span></label>
+                        <input type="number" id="priority" min="1" value="1" class="w-full border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                    </div>
+                    <div class="pt-2 flex gap-3">
+                        <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors shadow-sm">Add Process</button>
+                    </div>
+                </form>
+                
+                <div class="mt-4 pt-4 border-t border-slate-100 flex gap-3 flex-wrap">
+                    <button id="btn-random" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium py-2 px-4 rounded-lg transition-colors border border-slate-200">Random Data</button>
+                    <button id="btn-clear" class="flex-1 bg-red-50 hover:bg-red-100 text-red-600 text-sm font-medium py-2 px-4 rounded-lg transition-colors border border-red-100">Clear All</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 overflow-hidden flex flex-col h-[400px]">
+                <h2 class="text-lg font-semibold text-slate-800 mb-4">Process Queue</h2>
+                <div class="overflow-y-auto flex-grow rounded-lg border border-slate-200">
+                    <table class="w-full text-sm text-left">
+                        <thead class="text-xs text-slate-500 uppercase bg-slate-50 sticky top-0">
+                            <tr>
+                                <th class="px-4 py-3 font-semibold">PID</th>
+                                <th class="px-4 py-3 font-semibold">AT</th>
+                                <th class="px-4 py-3 font-semibold">BT</th>
+                                <th class="px-4 py-3 font-semibold">Pri</th>
+                                <th class="px-4 py-3 font-semibold text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="process-table-body" class="divide-y divide-slate-200 bg-white">
+                        </tbody>
+                    </table>
+                </div>
+                <div id="empty-state" class="text-center py-8 text-slate-400 text-sm hidden">
+                    No processes added yet.
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-8 space-y-6">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <div class="flex flex-col sm:flex-row gap-4 items-end">
+                    <div class="flex-grow w-full sm:w-auto">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Scheduling Algorithm</label>
+                        <select id="algorithm" class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all appearance-none bg-slate-50">
+                            <option value="fcfs">First Come First Serve (FCFS)</option>
+                            <option value="sjf">Shortest Job First (SJF - Non-Preemptive)</option>
+                            <option value="srtf">Shortest Remaining Time First (SRTF)</option>
+                            <option value="rr">Round Robin</option>
+                            <option value="priority">Priority Scheduling (Non-Preemptive)</option>
+                        </select>
+                    </div>
+                    <div id="quantum-container" class="hidden w-full sm:w-32">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Time Quantum</label>
+                        <input type="number" id="time-quantum" min="1" value="2" class="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                    </div>
+                    <button id="btn-simulate" class="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white font-medium py-2.5 px-8 rounded-lg transition-colors shadow-md flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Simulate
+                    </button>
+                </div>
+            </div>
+
+            <div id="output-section" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 hidden">
+                <h2 class="text-xl font-bold text-slate-800 mb-6">Simulation Results</h2>
+                
+                <div class="mb-8">
+                    <h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">Gantt Chart</h3>
+                    <div class="relative w-full overflow-x-auto pb-6 custom-scrollbar">
+                        <div id="gantt-container" class="flex min-w-max h-16 rounded-lg overflow-hidden border border-slate-200 shadow-inner bg-slate-50">
+                        </div>
+                        <div id="gantt-timeline" class="flex min-w-max relative h-6 mt-1 text-xs text-slate-500 font-medium">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-6 overflow-hidden rounded-lg border border-slate-200">
+                    <table class="w-full text-sm text-left">
+                        <thead class="text-xs text-slate-500 uppercase bg-slate-50">
+                            <tr>
+                                <th class="px-4 py-3 font-semibold">PID</th>
+                                <th class="px-4 py-3 font-semibold">Arrival</th>
+                                <th class="px-4 py-3 font-semibold">Burst</th>
+                                <th class="px-4 py-3 font-semibold">Completion</th>
+                                <th class="px-4 py-3 font-semibold">Turnaround</th>
+                                <th class="px-4 py-3 font-semibold">Waiting</th>
+                            </tr>
+                        </thead>
+                        <tbody id="results-table-body" class="divide-y divide-slate-200">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-blue-50 border border-blue-100 rounded-lg p-4 flex flex-col items-center justify-center text-center">
+                        <span class="text-sm font-medium text-blue-600 mb-1">Average Turnaround Time</span>
+                        <span id="avg-tat" class="text-3xl font-bold text-blue-700">0.00</span>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-100 rounded-lg p-4 flex flex-col items-center justify-center text-center">
+                        <span class="text-sm font-medium text-emerald-600 mb-1">Average Waiting Time</span>
+                        <span id="avg-wt" class="text-3xl font-bold text-emerald-700">0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-8 text-center">
+            <p class="text-sm text-slate-500 font-medium">Copyright &copy; <span id="current-year"></span> | Created by Vansh Soni</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
